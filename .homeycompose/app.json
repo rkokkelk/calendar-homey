@@ -36,6 +36,12 @@
   "category": [
     "tools"
   ],
+  "api": {
+    "getCalendarColors": {
+      "method": "POST",
+      "path": "/calendar-colors"
+    }
+  },
   "permissions": [],
   "images": {
     "large": "/assets/images/large.png",

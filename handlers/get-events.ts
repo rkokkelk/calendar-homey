@@ -8,6 +8,7 @@ import {
   generateTokens
 } from "../lib/generate-token-configuration.js";
 import { getActiveEvents } from "../lib/get-active-events.js";
+import { getCalendarColor } from "../lib/get-calendar-color.js";
 import { getEventUids } from "../lib/get-event-uids.js";
 import { getNewEvents } from "../lib/get-new-events.js";
 import { getLocalActiveEvents, getLocalEvents, saveLocalEvents } from "../lib/local-events.js";
@@ -171,6 +172,15 @@ export const getEvents = async (
         };
         app.homey.settings.set(variableMgmt.setting.icalUris, calendars);
         app.log(`getEvents: Removed 'error' setting value from calendar '${name}'`);
+      }
+
+      // use the calendar color from the ics feed when no color has been set for this calendar yet
+      const calendarColor: string | undefined = getCalendarColor(data.vcalendar);
+      const calendarColors: Record<string, string> =
+        (app.homey.settings.get(variableMgmt.setting.calendarColors) as Record<string, string> | null) ?? {};
+      if (calendarColor && !calendarColors[name]) {
+        app.homey.settings.set(variableMgmt.setting.calendarColors, { ...calendarColors, [name]: calendarColor });
+        app.log(`getEvents: Calendar color '${calendarColor}' retrieved and set for calendar '${name}'`);
       }
 
       const dataValues: (CalendarComponent | undefined)[] = Object.values(data);

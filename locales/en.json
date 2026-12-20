@@ -18,7 +18,7 @@
     },
     "calendarColors": {
       "legend": "Calendar colors",
-      "description": "Pick a color per calendar. Widgets that support per-calendar colors will use these for the accent bar and dot next to each event. After adding or renaming calendars above, click 'Refresh' to update the list.",
+      "description": "Pick a color per calendar. Widgets that support per-calendar colors will use these for the accent bar and dot next to each event. After adding or renaming calendars above, click 'Refresh' to update the list. Calendars still on the default color get the color from their calendar feed (when available); manually picked colors are kept.",
       "empty": "No calendars configured yet.",
       "refresh": "Refresh list from calendars above"
     },

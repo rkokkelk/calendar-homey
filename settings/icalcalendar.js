@@ -85,10 +85,49 @@ function onHomeyReady (Homey) {
     })
   })
 
+  // show calendar colors retrieved from the calendar feeds for calendars without a saved color
+  Homey.on('settings.set', (key) => {
+    if (key !== settingsCalendarColors) {
+      return
+    }
+
+    Homey.get(settingsCalendarColors, (colorErr, colors) => {
+      if (colorErr || !colors) {
+        return
+      }
+      document.querySelectorAll('#calendarcolors-list input[type=color]').forEach((input) => {
+        const color = colors[input.dataset.calendarName]
+        if (input.dataset.autoColor && color) {
+          input.value = color
+          delete input.dataset.autoColor
+        }
+      })
+    })
+  })
+
   document.getElementById('calendarcolors-refresh').addEventListener('click', () => {
     const names = readCurrentCalendarNames()
     const existing = readCurrentColors()
     renderCalendarColorRows(names, existing, defaultCalendarColor)
+
+    // retrieve the colors from the calendar feeds, but only for calendars still on the default color
+    const calendars = readCurrentCalendars().filter((c) => isDefaultColorRow(c.name, defaultCalendarColor))
+    if (calendars.length === 0) {
+      return
+    }
+
+    Homey.api('POST', '/calendar-colors', { calendars }, (colorErr, colors) => {
+      if (colorErr) {
+        return Homey.alert(colorErr)
+      }
+      document.querySelectorAll('#calendarcolors-list input[type=color]').forEach((input) => {
+        const color = colors && colors[input.dataset.calendarName]
+        if (color && isDefaultColorRow(input.dataset.calendarName, defaultCalendarColor)) {
+          input.value = color
+          delete input.dataset.autoColor
+        }
+      })
+    })
   })
 
   Homey.get(settingsSyncInterval, (err, interval) => {
@@ -638,6 +677,14 @@ function renderCalendarColorRows (calendarNames, savedColors, defaultColor) {
     input.className = 'calendarcolor-picker'
     input.value = (savedColors && savedColors[name]) || defaultColor
     input.dataset.calendarName = name
+    // a calendar without a saved color keeps the default until the user picks one,
+    // so the color from the calendar feed can be applied on the next sync
+    if (!savedColors || !savedColors[name]) {
+      input.dataset.autoColor = 'true'
+      input.addEventListener('input', () => {
+        delete input.dataset.autoColor
+      })
+    }
 
     row.appendChild(label)
     row.appendChild(input)
@@ -653,11 +700,26 @@ function readCurrentCalendarNames () {
     .filter((n) => typeof n === 'string' && n.length > 0)
 }
 
+function readCurrentCalendars () {
+  const calendars = unfuckHtmlFuck(document.getElementById('calendars').children)
+  return calendars
+    .filter((c) => c.localName === 'fieldset')
+    .map((c) => ({ name: c.children[3].value, uri: c.children[8].value }))
+    .filter((c) => typeof c.name === 'string' && c.name.length > 0 && typeof c.uri === 'string' && c.uri.length > 0)
+}
+
+// a row counts as default when no color has been picked yet, or the default color is (still) selected
+function isDefaultColorRow (calendarName, defaultColor) {
+  const input = Array.from(document.querySelectorAll('#calendarcolors-list input[type=color]'))
+    .find((i) => i.dataset.calendarName === calendarName)
+  return !!input && (!!input.dataset.autoColor || input.value.toLowerCase() === defaultColor.toLowerCase())
+}
+
 function readCurrentColors () {
   const inputs = document.querySelectorAll('#calendarcolors-list input[type=color]')
   const map = {}
   inputs.forEach((input) => {
-    if (input.dataset.calendarName) {
+    if (input.dataset.calendarName && !input.dataset.autoColor) {
       map[input.dataset.calendarName] = input.value
     }
   })

@@ -18,7 +18,7 @@
     },
     "calendarColors": {
       "legend": "Kalenderkleuren",
-      "description": "Kies een kleur per kalender. Widgets die per-kalender kleuren ondersteunen, gebruiken deze voor de accentbalk en de stip naast elke gebeurtenis. Na het toevoegen of hernoemen van kalenders hierboven, klik op 'Vernieuwen' om de lijst bij te werken.",
+      "description": "Kies een kleur per kalender. Widgets die per-kalender kleuren ondersteunen, gebruiken deze voor de accentbalk en de stip naast elke gebeurtenis. Na het toevoegen of hernoemen van kalenders hierboven, klik op 'Vernieuwen' om de lijst bij te werken. Kalenders met de standaardkleur krijgen de kleur uit hun kalenderfeed (indien beschikbaar); handmatig gekozen kleuren blijven behouden.",
       "empty": "Nog geen kalenders geconfigureerd.",
       "refresh": "Lijst vernieuwen vanuit kalenders hierboven"
     },

@@ -30,7 +30,7 @@ export const getFilteredIcsContent = async (app: App, url: string, eventLimit: S
   return filteredIcsContent;
 };
 
-const getIcsContent = async (app: App, url: string): Promise<string> => {
+export const getIcsContent = async (app: App, url: string): Promise<string> => {
   try {
     return await getIcsContentByUrl(app, url);
   } catch {
